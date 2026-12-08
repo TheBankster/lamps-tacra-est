@@ -5,12 +5,12 @@
 Limited Additional Mechanisms for PKIX and SMIME                M. Novak
 Internet-Draft                                   J.P. Morgan Chase & Co.
 Intended status: Informational                             M. Richardson
-Expires: 9 May 2027                             Sandelman Software Works
+Expires: 11 June 2027                           Sandelman Software Works
                                                              H. Birkholz
                                                           Fraunhofer SIT
                                                           S. Nikolaichuk
                                                    The Capital Index LLC
-                                                         5 November 2026
+                                                         8 December 2026
 
 
                  Remote Attestation Extensions for EST
@@ -75,7 +75,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 9 May 2027.
+   This Internet-Draft will expire on 11 June 2027.
 
 Copyright Notice
 
@@ -812,9 +812,6 @@ Table of Contents
    *  api-key: an API key.  Retrieval only.
 
    *  psk: a pre-shared symmetric key.  Retrieval only.
-
-   *  private-key: a private key shared by the instances of a replicated
-      service.  Retrieval only, under the conditions of Section 11.
 
    attest-enroll mints x509 or wic.  A credential_type other than these
    on attest-enroll is a Credential Type the RATS Relying Party does not
@@ -1577,11 +1574,11 @@ Table of Contents
 
    [CSR-ATTEST]
               Ounsworth, M., Tschofenig, H., Birkholz, H., Wiseman, M.,
-              and N. Smith, "Use of Remote Attestation with
-              Certification Signing Requests", Work in Progress,
-              Internet-Draft, draft-ietf-lamps-csr-attestation-33, 2
-              November 2026, <https://datatracker.ietf.org/doc/html/
-              draft-ietf-lamps-csr-attestation-33>.
+              and N. Smith, "Use of Remote Attestation with Certificate
+              Signing Requests", Work in Progress, Internet-Draft,
+              draft-ietf-lamps-csr-attestation-35, 7 December 2026,
+              <https://datatracker.ietf.org/doc/html/draft-ietf-lamps-
+              csr-attestation-35>.
 
    [HPKE-PQ]  Barnes, R. and D. Connolly, "Post-Quantum and Post-
               Quantum/Traditional Hybrid Algorithms for HPKE", Work in
