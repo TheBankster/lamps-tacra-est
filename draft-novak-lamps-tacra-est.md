@@ -457,6 +457,7 @@ CSK algorithms, for Enrollment:
 
 * `ecdsa-p256-sha256`: ECDSA on P-256 with SHA-256, the signature of the CSR.
   Implementations MUST support it.
+* `ecdsa-p384-sha384`: ECDSA on P-384 with SHA-384, the signature of the CSR, which a Credential Authority MAY offer.
 
 CEK suites, for Retrieval: the HPKE suites of the container of {{TACRA}}, each named by its KEM, its KDF and its AEAD as the HPKE registries name them ({{RFC9180}}), joined with `+`:
 
