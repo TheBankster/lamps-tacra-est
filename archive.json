@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-10T14:13:55.523879+00:00",
+  "timestamp": "2026-12-17T05:35:55.051318+00:00",
   "repo": "TheBankster/lamps-tacra-est",
   "labels": [
     {
@@ -5293,6 +5293,32 @@
       "mergeCommit": {
         "oid": "0479df271df341615b3c7bf3afaa25672d8e77a3"
       },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 40,
+      "id": "PR_kwDOUNE08M8AAAABXikaWQ",
+      "title": "Add the CSK algorithm token ecdsa-p384-sha384",
+      "url": "https://github.com/TheBankster/lamps-tacra-est/pull/40",
+      "state": "OPEN",
+      "author": "nikolaichuk7",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Part of #32, after TWI-Unified-Model/tacra#43.\n\nThe CAS Server Plug-in accepts ECDSA P-384 as a CSK algorithm since TWI-Unified-Model/tacra#43, and an EST Server hands the name in `acceptable_csk` to the response of `attest-initiate` as it is. The profile defines `ecdsa-p256-sha256` alone.\n\nThis change adds the line for `ecdsa-p384-sha384`: ECDSA on P-384 with SHA-384, which a Credential Authority MAY offer. P-256 stays the one algorithm that implementations MUST support.\n\nIt is one line in the section on protocol tokens. The CDDL and the examples do not change.\n",
+      "createdAt": "2026-12-16T21:39:32Z",
+      "updatedAt": "2026-12-16T21:39:32Z",
+      "baseRepository": "TheBankster/lamps-tacra-est",
+      "baseRefName": "master",
+      "baseRefOid": "0479df271df341615b3c7bf3afaa25672d8e77a3",
+      "headRepository": "nikolaichuk7/lamps-tacra-est",
+      "headRefName": "csk-token-p384",
+      "headRefOid": "d8b7f331986ee07ad7724f506a4a4a183a93324b",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
       "comments": [],
       "reviews": []
     }
