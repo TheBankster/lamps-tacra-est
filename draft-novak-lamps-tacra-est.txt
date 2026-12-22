@@ -5,12 +5,12 @@
 Limited Additional Mechanisms for PKIX and SMIME                M. Novak
 Internet-Draft                                   J.P. Morgan Chase & Co.
 Intended status: Informational                             M. Richardson
-Expires: 11 June 2027                           Sandelman Software Works
+Expires: 25 June 2027                           Sandelman Software Works
                                                              H. Birkholz
                                                           Fraunhofer SIT
                                                           S. Nikolaichuk
                                                    The Capital Index LLC
-                                                         8 December 2026
+                                                        22 December 2026
 
 
                  Remote Attestation Extensions for EST
@@ -75,7 +75,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 11 June 2027.
+   This Internet-Draft will expire on 25 June 2027.
 
 Copyright Notice
 
@@ -844,6 +844,9 @@ Table of Contents
 
    *  ecdsa-p256-sha256: ECDSA on P-256 with SHA-256, the signature of
       the CSR.  Implementations MUST support it.
+
+   *  ecdsa-p384-sha384: ECDSA on P-384 with SHA-384, the signature of
+      the CSR, which a Credential Authority MAY offer.
 
    CEK suites, for Retrieval: the HPKE suites of the container of
    [TACRA], each named by its KEM, its KDF and its AEAD as the HPKE
