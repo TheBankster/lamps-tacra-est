@@ -282,7 +282,7 @@ Query parameters:
 
 A Credential Authority or Secret Vault issues or releases credentials for a Target per its policy for that Target, since the Target only recognizes credentials from an issuer it already trusts.
 The Target itself takes no part in this profile: it is the RATS-unaware Relying Party of {{TACRA}}, named in the request and in the binding.
-If the second leg fails because a `present-epoch` moved or a `present-nonce` is no longer valid, the Attester retries `attest-initiate`.
+If the second leg fails because a `present-epoch` moved, a `present-nonce` is no longer valid, or the RATS Relying Party changed the array of acceptable algorithms after `attest-initiate` returned it, the Attester retries `attest-initiate`.
 
 ## attest-enroll {#attest-enroll}
 
@@ -375,8 +375,8 @@ Fields:
   The Handle originator SHOULD NOT set it below 60 seconds ({{TACRA}}).
 * `max_age` (integer, OPTIONAL): for `absent-timestamp`, the maximum Evidence age in seconds acceptable to the Verifier or RATS Relying Party
 * `mode` (string, REQUIRED): `enroll` or `retrieve`
-* `acceptable_cek` (array, REQUIRED when `mode` is `retrieve` and absent otherwise): the CEK suites the Secret Vault accepts, tokens of {{alg-tokens}}, at least one
-* `acceptable_csk` (array, REQUIRED when `mode` is `enroll` and absent otherwise): the CSK algorithms the Credential Authority accepts, tokens of {{alg-tokens}}, at least one
+* `acceptable_cek` (array, REQUIRED when `mode` is `retrieve` and absent otherwise): the CEK suites the Secret Vault accepts, in its order of preference, the most preferred first, tokens of {{alg-tokens}}, at least one
+* `acceptable_csk` (array, REQUIRED when `mode` is `enroll` and absent otherwise): the CSK algorithms the Credential Authority accepts, in its order of preference, the most preferred first, tokens of {{alg-tokens}}, at least one
 * `acceptable_evidence` (array, OPTIONAL): the Evidence formats the EST Server forwards, each named by its media type ({{alg-tokens}}).
   A request of the second leg MUST name the format of its Evidence in `profile`, one of them.
   When the list is absent, or `attest-initiate` was completed locally, the EST Client sends no `profile`
@@ -389,11 +389,11 @@ The Verifier appraises whether Evidence is bound to a still-valid Freshness Hand
 ## The Binding in This Profile {#est-binding}
 
 This profile uses the digest of Section "Binding Credential Keys to Evidence" of {{TACRA}}.
-The Attester writes that digest into the freshness input of its Evidence, the Direct form of that section.
+The Attester writes that digest into the user data of its Evidence, the Direct form of that section.
 The Verifier reports the value it read.
-The Credential Authority or the Secret Vault recomputes the digest from the request and refuses the request with 400 Bad Request unless the two are equal.
+The Credential Authority or the Secret Vault recomputes the digest from the request and from the array of tokens it accepts for that request, and refuses the request with 400 Bad Request unless the two are equal.
 
-The three octet strings of that construction are, in this profile:
+The four octet strings of that construction are, in this profile:
 
 * `freshness`: the freshness element of the request, the octets of `handle`.
   For `present-nonce` and `present-epoch` that is the Freshness Handle `attest-initiate` returned.
@@ -404,9 +404,12 @@ The three octet strings of that construction are, in this profile:
   The member carries the same string as the Target of the `attest-initiate`, on the wire or completed locally.
 * `subject`: for Enrollment, the DER encoding of the PKCS#10 CSR, the octets of `csr`.
   For Retrieval, CEKpub as the request carries it, the octets of `cek_pub`, in the encoding of its KEM in Section "Sealing the Released Credential" of {{TACRA}}.
+* `ciphers`: the list of {{TACRA}} is the array `acceptable_csk`, for Enrollment, or `acceptable_cek`, for Retrieval, as `attest-initiate` returned it, on the wire or completed locally, in the order of the array.
+  The `name` of each algorithm is its token ({{alg-tokens}}) as ASCII octets, one octet for each character of the token; a token is not recoded or normalized.
+  The request does not carry the array: the Credential Authority or the Secret Vault recomputes over the array it accepts for that request, in the order in which it returns it.
 
-The digest is SHA-512, as {{TACRA}} sets for a freshness input of 64 octets, which REPORT_DATA of AMD SEV-SNP and REPORTDATA of Intel TDX are.
-A platform whose freshness input is not 64 octets is outside this document's mandatory method.
+The digest is SHA-512, as {{TACRA}} sets for user data of 64 octets, which REPORT_DATA of AMD SEV-SNP and REPORTDATA of Intel TDX are.
+A platform whose user data is not 64 octets is outside this document's mandatory method.
 
 The `binding` object ({{cddl}}) carries no octets of its own.
 It names the method and the hash:
@@ -451,7 +454,7 @@ A `credential_type` that is not a Credential Type of this section is refused wit
 
 `acceptable_csk`, `acceptable_cek` and `acceptable_evidence` are arrays of ASCII tokens, and `profile` is one such token.
 This document defines them.
-Further tokens, for other CSK algorithms, digests and freshness inputs, are left for a later revision.
+Further tokens, for other CSK algorithms, digests and user data of another size, are left for a later revision.
 
 CSK algorithms, for Enrollment:
 
@@ -465,12 +468,14 @@ CEK suites, for Retrieval: the HPKE suites of the container of {{TACRA}}, each n
   Implementations MUST support it.
 * `MLKEM768-P256+HKDF-SHA256+AES-256-GCM`: the suite with the hybrid KEM of {{HPKE-PQ}}, which a Secret Vault MAY offer where a released secret must stay confidential against a later quantum computer.
 
-A Credential Authority or Secret Vault names in `acceptable_csk` or `acceptable_cek` the tokens it accepts, and the Attester generates its key for one of them.
+A Credential Authority or Secret Vault names in `acceptable_csk` or `acceptable_cek` the tokens it accepts, in its order of preference, the most preferred first.
+The Attester generates its key for the first token of the array that it supports, and does not continue the exchange when it does not support any of them ({{TACRA}}).
 
 Evidence formats: the media type of the Evidence, in the format the Verifier recognizes, for example `application/vnd.veraison.tsm-report+cbor`.
 
 A client MUST NOT use a token the `attest-initiate` response did not list.
-A client that completed `attest-initiate` locally uses the tokens its configuration names.
+A client that completed `attest-initiate` locally gives the Attester the tokens its configuration names, in the order of that configuration.
+The request is refused unless that array is the one the RATS Relying Party accepts for that request, token for token and in the same order ({{est-binding}}).
 
 # Attested Credential Acquisition Modes
 
@@ -508,8 +513,8 @@ On success, the EST Server returns the enrollment response produced by the Crede
 
 1. PoP: The Credential Authority MUST verify possession of the CSR private key.
 2. Evidence-to-CSR, Evidence-to-Target and Evidence-to-Freshness: the Evidence MUST carry the digest of {{est-binding}}, the binding of Section "Binding Credential Keys to Evidence" of {{TACRA}}, with the DER-encoded CSR as its subject.
-  As that section requires, the Verifier reports the bound value in the Attestation Results, and the Credential Authority recomputes it from the request and refuses the request with 400 Bad Request on a mismatch.
-  A substituted CSR, Target or freshness element fails that check.
+  As that section requires, the Verifier reports the bound value in the Attestation Results, and the Credential Authority recomputes it from the request and from the array of `acceptable_csk` it accepts, and refuses the request with 400 Bad Request on a mismatch.
+  A substituted CSR, Target or freshness element fails that check, as does a changed array.
 
 The `binding` object ({{cddl}}) is as {{est-binding}} defines it.
 
@@ -569,7 +574,7 @@ Fields:
 ### Evidence-to-CEK Binding {#evidence-to-cek}
 
 The Evidence MUST carry the digest of {{est-binding}} with the octets of `cek_pub` as its subject.
-As Section "Binding Credential Keys to Evidence" of {{TACRA}} requires, the Verifier reports the bound value in the Attestation Results, and the Secret Vault recomputes it from the request and denies release with 400 Bad Request on a mismatch.
+As Section "Binding Credential Keys to Evidence" of {{TACRA}} requires, the Verifier reports the bound value in the Attestation Results, and the Secret Vault recomputes it from the request and from the array of `acceptable_cek` it accepts, and denies release with 400 Bad Request on a mismatch.
 The `binding` object is as {{est-binding}} defines it.
 
 ### Credential Group ID Determination {#group-id}
@@ -588,7 +593,7 @@ The EST Client and the EST Server MUST treat it as opaque.
 That section specifies the container: its members, its suites, the `info` and the associated data of its HPKE sealing, and its plaintext, the Credential Bundle.
 In its `aad`, `target` is the base64url of the Target octets of the request, the octets of the `target` member of {{attest-retrieve}}.
 This profile adds nothing to it.
-The Secret Vault names in `acceptable_cek` the suites it accepts ({{alg-tokens}}), the mandatory suite of {{TACRA}} among them, and the Attester generates its CEK for one of them.
+The Secret Vault names in `acceptable_cek` the suites it accepts ({{alg-tokens}}), the mandatory suite of {{TACRA}} among them, and the Attester generates its CEK for the first of them that it supports.
 
 The Attester proceeds as {{TACRA}} requires: it checks that `aad` names its Target, its freshness element and its Credential Hint, checks the suite, and only then opens the ciphertext.
 It MUST refuse the container otherwise.
@@ -683,6 +688,9 @@ Servers MAY provide a correlation identifier for debugging.
   It binds the Target name, so an EST Server can relay the exchange to another RATS Relying Party that serves the same Target, and that party recomputes the same digest.
   What it obtains, and that Evidence can reach any RATS Relying Party, is in the Trust Model of {{TACRA}}.
   A TLS channel binding would have to reach the Attester from the EST Client, which this architecture does not assume (Design Goal 8 of {{TACRA}}), so this profile puts none in the Evidence.
+* Downgrade of an algorithm: `acceptable_csk` and `acceptable_cek` reach the Attester through the EST Server and the EST Client, which can remove tokens from the array or reorder it.
+  The digest of {{est-binding}} covers the array as the Attester received it, and the RATS Relying Party recomputes it over the array it accepts, so a request made under a changed array is refused (the Trust Model of {{TACRA}}).
+  That holds for an `attest-initiate` completed locally as well: the array then comes from the configuration of the EST Client.
 * Client authentication: {{TACRA}} leaves the authentication of the EST Client to the EST Server to profiles.
   This profile requires none for the `attest-*` resources: Remote Attestation authenticates the Attester, and the EST Client holds no credential of its own.
   A deployment MAY require TLS client authentication on them, as on simpleenroll (Section 3.3 of {{RFC7030}}).
