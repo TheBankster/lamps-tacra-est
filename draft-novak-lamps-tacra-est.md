@@ -404,11 +404,11 @@ The four octet strings of that construction are, in this profile:
   The member carries the same string as the Target of the `attest-initiate`, on the wire or completed locally.
 * `subject`: for Enrollment, the DER encoding of the PKCS#10 CSR, the octets of `csr`.
   For Retrieval, CEKpub as the request carries it, the octets of `cek_pub`, in the encoding of its KEM in Section "Sealing the Released Credential" of {{TACRA}}.
-* `ciphers`: the list of {{TACRA}} is the array `acceptable_csk`, for Enrollment, or `acceptable_cek`, for Retrieval, as `attest-initiate` returned it, on the wire or completed locally, in the order of the array.
+* `ciphers`: the list of {{TACRA}} is the array `acceptable_csk`, for Enrollment, or `acceptable_cek`, for Retrieval, as `attest-initiate` returned it, on the wire or completed locally, in the decreasing order of preference.
   The `name` of each algorithm is its token ({{alg-tokens}}) as ASCII octets, one octet for each character of the token; a token is not recoded or normalized.
-  The request does not carry the array: the Credential Authority or the Secret Vault recomputes over the array it accepts for that request, in the order in which it returns it.
+  The request does not carry the array: the Credential Authority or the Secret Vault recomputes over the array it accepts for that request.
 
-The digest is SHA-512, as {{TACRA}} sets for user data of 64 octets, which REPORT_DATA of AMD SEV-SNP and REPORTDATA of Intel TDX are.
+The digest is SHA-512, as {{TACRA}} sets for user data of 64 octets, which matches REPORT_DATA of AMD SEV-SNP, REPORTDATA of Intel TDX and the Realm challenge of Arm CCA.
 A platform whose user data is not 64 octets is outside this document's mandatory method.
 
 The `binding` object ({{cddl}}) carries no octets of its own.
@@ -593,7 +593,7 @@ The EST Client and the EST Server MUST treat it as opaque.
 That section specifies the container: its members, its suites, the `info` and the associated data of its HPKE sealing, and its plaintext, the Credential Bundle.
 In its `aad`, `target` is the base64url of the Target octets of the request, the octets of the `target` member of {{attest-retrieve}}.
 This profile adds nothing to it.
-The Secret Vault names in `acceptable_cek` the suites it accepts ({{alg-tokens}}), the mandatory suite of {{TACRA}} among them, and the Attester generates its CEK for the first of them that it supports.
+The Secret Vault names in `acceptable_cek` the ciphers it accepts ({{alg-tokens}}), the mandatory suite of {{TACRA}} among them, and the Attester generates its CEK for the first of them that it supports.
 
 The Attester proceeds as {{TACRA}} requires: it checks that `aad` names its Target, its freshness element and its Credential Hint, checks the suite, and only then opens the ciphertext.
 It MUST refuse the container otherwise.
