@@ -1065,7 +1065,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Novak, et al.</td>
-<td class="center">Expires 25 June 2027</td>
+<td class="center">Expires 26 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1078,12 +1078,12 @@ svg {
 <dd class="internet-draft">draft-novak-lamps-tacra-est-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-22" class="published">22 December 2026</time>
+<time datetime="2026-12-23" class="published">23 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Informational</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-25">25 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-26">26 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1160,7 +1160,7 @@ It is not a completed interoperability specification.<a href="#section-abstract-
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 25 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 26 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1758,7 +1758,7 @@ When <code>attest-initiate</code> named one, the second leg of the same <code>pr
         </ul>
 <p id="section-5.1-5">A Credential Authority or Secret Vault issues or releases credentials for a Target per its policy for that Target, since the Target only recognizes credentials from an issuer it already trusts.
 The Target itself takes no part in this profile: it is the RATS-unaware Relying Party of <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span>, named in the request and in the binding.
-If the second leg fails because a <code>present-epoch</code> moved or a <code>present-nonce</code> is no longer valid, the Attester retries <code>attest-initiate</code>.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
+If the second leg fails because a <code>present-epoch</code> moved, a <code>present-nonce</code> is no longer valid, or the RATS Relying Party changed the array of acceptable algorithms after <code>attest-initiate</code> returned it, the Attester retries <code>attest-initiate</code>.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="attest-enroll">
@@ -2026,10 +2026,10 @@ The Handle originator <span class="bcp14">SHOULD NOT</span> set it below 60 seco
             <p id="section-8.1-2.5.1"><code>mode</code> (string, <span class="bcp14">REQUIRED</span>): <code>enroll</code> or <code>retrieve</code><a href="#section-8.1-2.5.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-8.1-2.6">
-            <p id="section-8.1-2.6.1"><code>acceptable_cek</code> (array, <span class="bcp14">REQUIRED</span> when <code>mode</code> is <code>retrieve</code> and absent otherwise): the CEK suites the Secret Vault accepts, tokens of <a href="#alg-tokens" class="auto internal xref">Section 8.4</a>, at least one<a href="#section-8.1-2.6.1" class="pilcrow">¶</a></p>
+            <p id="section-8.1-2.6.1"><code>acceptable_cek</code> (array, <span class="bcp14">REQUIRED</span> when <code>mode</code> is <code>retrieve</code> and absent otherwise): the CEK suites the Secret Vault accepts, in its order of preference, the most preferred first, tokens of <a href="#alg-tokens" class="auto internal xref">Section 8.4</a>, at least one<a href="#section-8.1-2.6.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-8.1-2.7">
-            <p id="section-8.1-2.7.1"><code>acceptable_csk</code> (array, <span class="bcp14">REQUIRED</span> when <code>mode</code> is <code>enroll</code> and absent otherwise): the CSK algorithms the Credential Authority accepts, tokens of <a href="#alg-tokens" class="auto internal xref">Section 8.4</a>, at least one<a href="#section-8.1-2.7.1" class="pilcrow">¶</a></p>
+            <p id="section-8.1-2.7.1"><code>acceptable_csk</code> (array, <span class="bcp14">REQUIRED</span> when <code>mode</code> is <code>enroll</code> and absent otherwise): the CSK algorithms the Credential Authority accepts, in its order of preference, the most preferred first, tokens of <a href="#alg-tokens" class="auto internal xref">Section 8.4</a>, at least one<a href="#section-8.1-2.7.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-8.1-2.8">
             <p id="section-8.1-2.8.1"><code>acceptable_evidence</code> (array, <span class="bcp14">OPTIONAL</span>): the Evidence formats the EST Server forwards, each named by its media type (<a href="#alg-tokens" class="auto internal xref">Section 8.4</a>).
@@ -2048,10 +2048,10 @@ The Verifier appraises whether Evidence is bound to a still-valid Freshness Hand
 <a href="#section-8.2" class="section-number selfRef">8.2. </a><a href="#name-the-binding-in-this-profile" class="section-name selfRef">The Binding in This Profile</a>
         </h3>
 <p id="section-8.2-1">This profile uses the digest of Section "Binding Credential Keys to Evidence" of <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span>.
-The Attester writes that digest into the freshness input of its Evidence, the Direct form of that section.
+The Attester writes that digest into the user data of its Evidence, the Direct form of that section.
 The Verifier reports the value it read.
-The Credential Authority or the Secret Vault recomputes the digest from the request and refuses the request with 400 Bad Request unless the two are equal.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
-<p id="section-8.2-2">The three octet strings of that construction are, in this profile:<a href="#section-8.2-2" class="pilcrow">¶</a></p>
+The Credential Authority or the Secret Vault recomputes the digest from the request and from the array of tokens it accepts for that request, and refuses the request with 400 Bad Request unless the two are equal.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
+<p id="section-8.2-2">The four octet strings of that construction are, in this profile:<a href="#section-8.2-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-8.2-3.1">
             <p id="section-8.2-3.1.1"><code>freshness</code>: the freshness element of the request, the octets of <code>handle</code>.
@@ -2068,9 +2068,14 @@ The member carries the same string as the Target of the <code>attest-initiate</c
             <p id="section-8.2-3.3.1"><code>subject</code>: for Enrollment, the DER encoding of the PKCS#10 CSR, the octets of <code>csr</code>.
 For Retrieval, CEKpub as the request carries it, the octets of <code>cek_pub</code>, in the encoding of its KEM in Section "Sealing the Released Credential" of <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span>.<a href="#section-8.2-3.3.1" class="pilcrow">¶</a></p>
 </li>
+          <li class="normal" id="section-8.2-3.4">
+            <p id="section-8.2-3.4.1"><code>ciphers</code>: the list of <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span> is the array <code>acceptable_csk</code>, for Enrollment, or <code>acceptable_cek</code>, for Retrieval, as <code>attest-initiate</code> returned it, on the wire or completed locally, in the decreasing order of preference.
+The <code>name</code> of each algorithm is its token (<a href="#alg-tokens" class="auto internal xref">Section 8.4</a>) as ASCII octets, one octet for each character of the token; a token is not recoded or normalized.
+The request does not carry the array: the Credential Authority or the Secret Vault recomputes over the array it accepts for that request.<a href="#section-8.2-3.4.1" class="pilcrow">¶</a></p>
+</li>
         </ul>
-<p id="section-8.2-4">The digest is SHA-512, as <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span> sets for a freshness input of 64 octets, which REPORT_DATA of AMD SEV-SNP and REPORTDATA of Intel TDX are.
-A platform whose freshness input is not 64 octets is outside this document's mandatory method.<a href="#section-8.2-4" class="pilcrow">¶</a></p>
+<p id="section-8.2-4">The digest is SHA-512, as <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span> sets for user data of 64 octets, which matches REPORT_DATA of AMD SEV-SNP, REPORTDATA of Intel TDX and the Realm challenge of Arm CCA.
+A platform whose user data is not 64 octets is outside this document's mandatory method.<a href="#section-8.2-4" class="pilcrow">¶</a></p>
 <p id="section-8.2-5">The <code>binding</code> object (<a href="#cddl" class="auto internal xref">Section 7.1</a>) carries no octets of its own.
 It names the method and the hash:<a href="#section-8.2-5" class="pilcrow">¶</a></p>
 <ul class="normal">
@@ -2137,7 +2142,7 @@ A <code>credential_type</code> that is not a Credential Type of this section is 
         </h3>
 <p id="section-8.4-1"><code>acceptable_csk</code>, <code>acceptable_cek</code> and <code>acceptable_evidence</code> are arrays of ASCII tokens, and <code>profile</code> is one such token.
 This document defines them.
-Further tokens, for other CSK algorithms, digests and freshness inputs, are left for a later revision.<a href="#section-8.4-1" class="pilcrow">¶</a></p>
+Further tokens, for other CSK algorithms, digests and user data of another size, are left for a later revision.<a href="#section-8.4-1" class="pilcrow">¶</a></p>
 <p id="section-8.4-2">CSK algorithms, for Enrollment:<a href="#section-8.4-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-8.4-3.1">
@@ -2158,10 +2163,12 @@ Implementations <span class="bcp14">MUST</span> support it.<a href="#section-8.4
             <p id="section-8.4-5.2.1"><code>MLKEM768-P256+HKDF-SHA256+AES-256-GCM</code>: the suite with the hybrid KEM of <span>[<a href="#HPKE-PQ" class="cite xref">HPKE-PQ</a>]</span>, which a Secret Vault <span class="bcp14">MAY</span> offer where a released secret must stay confidential against a later quantum computer.<a href="#section-8.4-5.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-8.4-6">A Credential Authority or Secret Vault names in <code>acceptable_csk</code> or <code>acceptable_cek</code> the tokens it accepts, and the Attester generates its key for one of them.<a href="#section-8.4-6" class="pilcrow">¶</a></p>
+<p id="section-8.4-6">A Credential Authority or Secret Vault names in <code>acceptable_csk</code> or <code>acceptable_cek</code> the tokens it accepts, in its order of preference, the most preferred first.
+The Attester generates its key for the first token of the array that it supports, and does not continue the exchange when it does not support any of them (<span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span>).<a href="#section-8.4-6" class="pilcrow">¶</a></p>
 <p id="section-8.4-7">Evidence formats: the media type of the Evidence, in the format the Verifier recognizes, for example <code>application/vnd.veraison.tsm-report+cbor</code>.<a href="#section-8.4-7" class="pilcrow">¶</a></p>
 <p id="section-8.4-8">A client <span class="bcp14">MUST NOT</span> use a token the <code>attest-initiate</code> response did not list.
-A client that completed <code>attest-initiate</code> locally uses the tokens its configuration names.<a href="#section-8.4-8" class="pilcrow">¶</a></p>
+A client that completed <code>attest-initiate</code> locally gives the Attester the tokens its configuration names, in the order of that configuration.
+The request is refused unless that array is the one the RATS Relying Party accepts for that request, token for token and in the same order (<a href="#est-binding" class="auto internal xref">Section 8.2</a>).<a href="#section-8.4-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2242,8 +2249,8 @@ When the <code>attest-initiate</code> of a <code>present-nonce</code> exchange n
 </li>
             <li id="section-9.1.3-1.2">
               <p id="section-9.1.3-1.2.1">Evidence-to-CSR, Evidence-to-Target and Evidence-to-Freshness: the Evidence <span class="bcp14">MUST</span> carry the digest of <a href="#est-binding" class="auto internal xref">Section 8.2</a>, the binding of Section "Binding Credential Keys to Evidence" of <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span>, with the DER-encoded CSR as its subject.
-  As that section requires, the Verifier reports the bound value in the Attestation Results, and the Credential Authority recomputes it from the request and refuses the request with 400 Bad Request on a mismatch.
-  A substituted CSR, Target or freshness element fails that check.<a href="#section-9.1.3-1.2.1" class="pilcrow">¶</a></p>
+  As that section requires, the Verifier reports the bound value in the Attestation Results, and the Credential Authority recomputes it from the request and from the array of <code>acceptable_csk</code> it accepts, and refuses the request with 400 Bad Request on a mismatch.
+  A substituted CSR, Target or freshness element fails that check, as does a changed array.<a href="#section-9.1.3-1.2.1" class="pilcrow">¶</a></p>
 </li>
           </ol>
 <p id="section-9.1.3-2">The <code>binding</code> object (<a href="#cddl" class="auto internal xref">Section 7.1</a>) is as <a href="#est-binding" class="auto internal xref">Section 8.2</a> defines it.<a href="#section-9.1.3-2" class="pilcrow">¶</a></p>
@@ -2352,7 +2359,7 @@ When the <code>attest-initiate</code> of a <code>present-nonce</code> exchange n
 <a href="#section-9.2.2" class="section-number selfRef">9.2.2. </a><a href="#name-evidence-to-cek-binding" class="section-name selfRef">Evidence-to-CEK Binding</a>
           </h4>
 <p id="section-9.2.2-1">The Evidence <span class="bcp14">MUST</span> carry the digest of <a href="#est-binding" class="auto internal xref">Section 8.2</a> with the octets of <code>cek_pub</code> as its subject.
-As Section "Binding Credential Keys to Evidence" of <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span> requires, the Verifier reports the bound value in the Attestation Results, and the Secret Vault recomputes it from the request and denies release with 400 Bad Request on a mismatch.
+As Section "Binding Credential Keys to Evidence" of <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span> requires, the Verifier reports the bound value in the Attestation Results, and the Secret Vault recomputes it from the request and from the array of <code>acceptable_cek</code> it accepts, and denies release with 400 Bad Request on a mismatch.
 The <code>binding</code> object is as <a href="#est-binding" class="auto internal xref">Section 8.2</a> defines it.<a href="#section-9.2.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2379,7 +2386,7 @@ The EST Client and the EST Server <span class="bcp14">MUST</span> treat it as op
 That section specifies the container: its members, its suites, the <code>info</code> and the associated data of its HPKE sealing, and its plaintext, the Credential Bundle.
 In its <code>aad</code>, <code>target</code> is the base64url of the Target octets of the request, the octets of the <code>target</code> member of <a href="#attest-retrieve" class="auto internal xref">Section 5.3</a>.
 This profile adds nothing to it.
-The Secret Vault names in <code>acceptable_cek</code> the suites it accepts (<a href="#alg-tokens" class="auto internal xref">Section 8.4</a>), the mandatory suite of <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span> among them, and the Attester generates its CEK for one of them.<a href="#section-9.2.4-1" class="pilcrow">¶</a></p>
+The Secret Vault names in <code>acceptable_cek</code> the ciphers it accepts (<a href="#alg-tokens" class="auto internal xref">Section 8.4</a>), the mandatory suite of <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span> among them, and the Attester generates its CEK for the first of them that it supports.<a href="#section-9.2.4-1" class="pilcrow">¶</a></p>
 <p id="section-9.2.4-2">The Attester proceeds as <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span> requires: it checks that <code>aad</code> names its Target, its freshness element and its Credential Hint, checks the suite, and only then opens the ciphertext.
 It <span class="bcp14">MUST</span> refuse the container otherwise.
 Who sealed the container, the Attester cannot tell: anyone who saw CEKpub can seal to it.
@@ -2555,25 +2562,30 @@ What it obtains, and that Evidence can reach any RATS Relying Party, is in the T
 A TLS channel binding would have to reach the Attester from the EST Client, which this architecture does not assume (Design Goal 8 of <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span>), so this profile puts none in the Evidence.<a href="#section-11.3-1.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-11.3-1.4">
-            <p id="section-11.3-1.4.1">Client authentication: <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span> leaves the authentication of the EST Client to the EST Server to profiles.
-This profile requires none for the <code>attest-*</code> resources: Remote Attestation authenticates the Attester, and the EST Client holds no credential of its own.
-A deployment <span class="bcp14">MAY</span> require TLS client authentication on them, as on simpleenroll (Section 3.3 of <span>[<a href="#RFC7030" class="cite xref">RFC7030</a>]</span>).
-An EST Server that returns <code>present-nonce</code> Handles on an unauthenticated <code>attest-initiate</code> <span class="bcp14">SHOULD</span> rate-limit those requests and cap the Handles outstanding per client.<a href="#section-11.3-1.4.1" class="pilcrow">¶</a></p>
+            <p id="section-11.3-1.4.1">Downgrade of an algorithm: <code>acceptable_csk</code> and <code>acceptable_cek</code> reach the Attester through the EST Server and the EST Client, which can remove tokens from the array or reorder it.
+The digest of <a href="#est-binding" class="auto internal xref">Section 8.2</a> covers the array as the Attester received it, and the RATS Relying Party recomputes it over the array it accepts, so a request made under a changed array is refused (the Trust Model of <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span>).
+That holds for an <code>attest-initiate</code> completed locally as well: the array then comes from the configuration of the EST Client.<a href="#section-11.3-1.4.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-11.3-1.5">
-            <p id="section-11.3-1.5.1">The channels from the EST Server to the Verifier and to the Credential Authority or Secret Vault <span class="bcp14">MUST</span> provide integrity, authenticity, and replay protection.<a href="#section-11.3-1.5.1" class="pilcrow">¶</a></p>
+            <p id="section-11.3-1.5.1">Client authentication: <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span> leaves the authentication of the EST Client to the EST Server to profiles.
+This profile requires none for the <code>attest-*</code> resources: Remote Attestation authenticates the Attester, and the EST Client holds no credential of its own.
+A deployment <span class="bcp14">MAY</span> require TLS client authentication on them, as on simpleenroll (Section 3.3 of <span>[<a href="#RFC7030" class="cite xref">RFC7030</a>]</span>).
+An EST Server that returns <code>present-nonce</code> Handles on an unauthenticated <code>attest-initiate</code> <span class="bcp14">SHOULD</span> rate-limit those requests and cap the Handles outstanding per client.<a href="#section-11.3-1.5.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-11.3-1.6">
-            <p id="section-11.3-1.6.1">The EST Server <span class="bcp14">SHOULD</span> enforce size and rate limits on Evidence.<a href="#section-11.3-1.6.1" class="pilcrow">¶</a></p>
+            <p id="section-11.3-1.6.1">The channels from the EST Server to the Verifier and to the Credential Authority or Secret Vault <span class="bcp14">MUST</span> provide integrity, authenticity, and replay protection.<a href="#section-11.3-1.6.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-11.3-1.7">
-            <p id="section-11.3-1.7.1">The Credential Type and the Credential Hint are not in the binding.
-The RATS Relying Party decides by its policy what it issues or releases for them.
-The EST Server's correlation of a <code>present-nonce</code> Handle with its <code>attest-initiate</code> only checks that the second leg does not change a <code>credential_type</code> or <code>credential_hint</code> the <code>attest-initiate</code> named, and authorizes nothing (<span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span>).<a href="#section-11.3-1.7.1" class="pilcrow">¶</a></p>
+            <p id="section-11.3-1.7.1">The EST Server <span class="bcp14">SHOULD</span> enforce size and rate limits on Evidence.<a href="#section-11.3-1.7.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-11.3-1.8">
-            <p id="section-11.3-1.8.1">If classic EST and attested resources both exist, the RATS Relying Party <span class="bcp14">MUST</span> be able to require attestation.
-The EST Server <span class="bcp14">MUST NOT</span> substitute a classic EST operation for an attested request.<a href="#section-11.3-1.8.1" class="pilcrow">¶</a></p>
+            <p id="section-11.3-1.8.1">The Credential Type and the Credential Hint are not in the binding.
+The RATS Relying Party decides by its policy what it issues or releases for them.
+The EST Server's correlation of a <code>present-nonce</code> Handle with its <code>attest-initiate</code> only checks that the second leg does not change a <code>credential_type</code> or <code>credential_hint</code> the <code>attest-initiate</code> named, and authorizes nothing (<span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span>).<a href="#section-11.3-1.8.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-11.3-1.9">
+            <p id="section-11.3-1.9.1">If classic EST and attested resources both exist, the RATS Relying Party <span class="bcp14">MUST</span> be able to require attestation.
+The EST Server <span class="bcp14">MUST NOT</span> substitute a classic EST operation for an attested request.<a href="#section-11.3-1.9.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>

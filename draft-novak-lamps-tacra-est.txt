@@ -5,12 +5,12 @@
 Limited Additional Mechanisms for PKIX and SMIME                M. Novak
 Internet-Draft                                   J.P. Morgan Chase & Co.
 Intended status: Informational                             M. Richardson
-Expires: 25 June 2027                           Sandelman Software Works
+Expires: 26 June 2027                           Sandelman Software Works
                                                              H. Birkholz
                                                           Fraunhofer SIT
                                                           S. Nikolaichuk
                                                    The Capital Index LLC
-                                                        22 December 2026
+                                                        23 December 2026
 
 
                  Remote Attestation Extensions for EST
@@ -75,7 +75,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 25 June 2027.
+   This Internet-Draft will expire on 26 June 2027.
 
 Copyright Notice
 
@@ -481,8 +481,10 @@ Table of Contents
    recognizes credentials from an issuer it already trusts.  The Target
    itself takes no part in this profile: it is the RATS-unaware Relying
    Party of [TACRA], named in the request and in the binding.  If the
-   second leg fails because a present-epoch moved or a present-nonce is
-   no longer valid, the Attester retries attest-initiate.
+   second leg fails because a present-epoch moved, a present-nonce is no
+   longer valid, or the RATS Relying Party changed the array of
+   acceptable algorithms after attest-initiate returned it, the Attester
+   retries attest-initiate.
 
 5.2.  attest-enroll
 
@@ -724,12 +726,14 @@ Table of Contents
    *  mode (string, REQUIRED): enroll or retrieve
 
    *  acceptable_cek (array, REQUIRED when mode is retrieve and absent
-      otherwise): the CEK suites the Secret Vault accepts, tokens of
-      Section 8.4, at least one
+      otherwise): the CEK suites the Secret Vault accepts, in its order
+      of preference, the most preferred first, tokens of Section 8.4, at
+      least one
 
    *  acceptable_csk (array, REQUIRED when mode is enroll and absent
       otherwise): the CSK algorithms the Credential Authority accepts,
-      tokens of Section 8.4, at least one
+      in its order of preference, the most preferred first, tokens of
+      Section 8.4, at least one
 
    *  acceptable_evidence (array, OPTIONAL): the Evidence formats the
       EST Server forwards, each named by its media type (Section 8.4).
@@ -747,13 +751,14 @@ Table of Contents
 8.2.  The Binding in This Profile
 
    This profile uses the digest of Section "Binding Credential Keys to
-   Evidence" of [TACRA].  The Attester writes that digest into the
-   freshness input of its Evidence, the Direct form of that section.
-   The Verifier reports the value it read.  The Credential Authority or
-   the Secret Vault recomputes the digest from the request and refuses
-   the request with 400 Bad Request unless the two are equal.
+   Evidence" of [TACRA].  The Attester writes that digest into the user
+   data of its Evidence, the Direct form of that section.  The Verifier
+   reports the value it read.  The Credential Authority or the Secret
+   Vault recomputes the digest from the request and from the array of
+   tokens it accepts for that request, and refuses the request with 400
+   Bad Request unless the two are equal.
 
-   The three octet strings of that construction are, in this profile:
+   The four octet strings of that construction are, in this profile:
 
    *  freshness: the freshness element of the request, the octets of
       handle.  For present-nonce and present-epoch that is the Freshness
@@ -772,10 +777,19 @@ Table of Contents
       the octets of cek_pub, in the encoding of its KEM in
       Section "Sealing the Released Credential" of [TACRA].
 
-   The digest is SHA-512, as [TACRA] sets for a freshness input of 64
-   octets, which REPORT_DATA of AMD SEV-SNP and REPORTDATA of Intel TDX
-   are.  A platform whose freshness input is not 64 octets is outside
-   this document's mandatory method.
+   *  ciphers: the list of [TACRA] is the array acceptable_csk, for
+      Enrollment, or acceptable_cek, for Retrieval, as attest-initiate
+      returned it, on the wire or completed locally, in the decreasing
+      order of preference.  The name of each algorithm is its token
+      (Section 8.4) as ASCII octets, one octet for each character of the
+      token; a token is not recoded or normalized.  The request does not
+      carry the array: the Credential Authority or the Secret Vault
+      recomputes over the array it accepts for that request.
+
+   The digest is SHA-512, as [TACRA] sets for user data of 64 octets,
+   which matches REPORT_DATA of AMD SEV-SNP, REPORTDATA of Intel TDX and
+   the Realm challenge of Arm CCA.  A platform whose user data is not 64
+   octets is outside this document's mandatory method.
 
    The binding object (Section 7.1) carries no octets of its own.  It
    names the method and the hash:
@@ -837,8 +851,8 @@ Table of Contents
 
    acceptable_csk, acceptable_cek and acceptable_evidence are arrays of
    ASCII tokens, and profile is one such token.  This document defines
-   them.  Further tokens, for other CSK algorithms, digests and
-   freshness inputs, are left for a later revision.
+   them.  Further tokens, for other CSK algorithms, digests and user
+   data of another size, are left for a later revision.
 
    CSK algorithms, for Enrollment:
 
@@ -860,16 +874,21 @@ Table of Contents
       secret must stay confidential against a later quantum computer.
 
    A Credential Authority or Secret Vault names in acceptable_csk or
-   acceptable_cek the tokens it accepts, and the Attester generates its
-   key for one of them.
+   acceptable_cek the tokens it accepts, in its order of preference, the
+   most preferred first.  The Attester generates its key for the first
+   token of the array that it supports, and does not continue the
+   exchange when it does not support any of them ([TACRA]).
 
    Evidence formats: the media type of the Evidence, in the format the
    Verifier recognizes, for example application/vnd.veraison.tsm-
    report+cbor.
 
    A client MUST NOT use a token the attest-initiate response did not
-   list.  A client that completed attest-initiate locally uses the
-   tokens its configuration names.
+   list.  A client that completed attest-initiate locally gives the
+   Attester the tokens its configuration names, in the order of that
+   configuration.  The request is refused unless that array is the one
+   the RATS Relying Party accepts for that request, token for token and
+   in the same order (Section 8.2).
 
 9.  Attested Credential Acquisition Modes
 
@@ -941,8 +960,10 @@ Table of Contents
        the DER-encoded CSR as its subject.  As that section requires,
        the Verifier reports the bound value in the Attestation Results,
        and the Credential Authority recomputes it from the request and
-       refuses the request with 400 Bad Request on a mismatch.  A
-       substituted CSR, Target or freshness element fails that check.
+       from the array of acceptable_csk it accepts, and refuses the
+       request with 400 Bad Request on a mismatch.  A substituted CSR,
+       Target or freshness element fails that check, as does a changed
+       array.
 
    The binding object (Section 7.1) is as Section 8.2 defines it.
 
@@ -1060,8 +1081,9 @@ Table of Contents
    cek_pub as its subject.  As Section "Binding Credential Keys to
    Evidence" of [TACRA] requires, the Verifier reports the bound value
    in the Attestation Results, and the Secret Vault recomputes it from
-   the request and denies release with 400 Bad Request on a mismatch.
-   The binding object is as Section 8.2 defines it.
+   the request and from the array of acceptable_cek it accepts, and
+   denies release with 400 Bad Request on a mismatch.  The binding
+   object is as Section 8.2 defines it.
 
 9.2.3.  Credential Group ID Determination
 
@@ -1088,9 +1110,9 @@ Table of Contents
    plaintext, the Credential Bundle.  In its aad, target is the
    base64url of the Target octets of the request, the octets of the
    target member of Section 5.3.  This profile adds nothing to it.  The
-   Secret Vault names in acceptable_cek the suites it accepts
+   Secret Vault names in acceptable_cek the ciphers it accepts
    (Section 8.4), the mandatory suite of [TACRA] among them, and the
-   Attester generates its CEK for one of them.
+   Attester generates its CEK for the first of them that it supports.
 
    The Attester proceeds as [TACRA] requires: it checks that aad names
    its Target, its freshness element and its Credential Hint, checks the
@@ -1281,6 +1303,16 @@ Table of Contents
       from the EST Client, which this architecture does not assume
       (Design Goal 8 of [TACRA]), so this profile puts none in the
       Evidence.
+
+   *  Downgrade of an algorithm: acceptable_csk and acceptable_cek reach
+      the Attester through the EST Server and the EST Client, which can
+      remove tokens from the array or reorder it.  The digest of
+      Section 8.2 covers the array as the Attester received it, and the
+      RATS Relying Party recomputes it over the array it accepts, so a
+      request made under a changed array is refused (the Trust Model of
+      [TACRA]).  That holds for an attest-initiate completed locally as
+      well: the array then comes from the configuration of the EST
+      Client.
 
    *  Client authentication: [TACRA] leaves the authentication of the
       EST Client to the EST Server to profiles.  This profile requires
