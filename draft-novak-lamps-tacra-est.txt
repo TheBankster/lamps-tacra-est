@@ -5,12 +5,12 @@
 Limited Additional Mechanisms for PKIX and SMIME                M. Novak
 Internet-Draft                                   J.P. Morgan Chase & Co.
 Intended status: Informational                             M. Richardson
-Expires: 26 June 2027                           Sandelman Software Works
+Expires: 27 June 2027                           Sandelman Software Works
                                                              H. Birkholz
                                                           Fraunhofer SIT
                                                           S. Nikolaichuk
                                                    The Capital Index LLC
-                                                        23 December 2026
+                                                        24 December 2026
 
 
                  Remote Attestation Extensions for EST
@@ -75,7 +75,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 26 June 2027.
+   This Internet-Draft will expire on 27 June 2027.
 
 Copyright Notice
 
@@ -367,8 +367,9 @@ Table of Contents
 
    7.  EST Server forwards Attestation Results to the Secret Vault,
        which seals the matching Credential Bundle to CEKpub in a
-       container.  The EST Server, through the EST Client, returns that
-       container to the Attester, which checks it and decrypts it with
+       container and signs it.  The EST Server, through the EST Client,
+       returns that container to the Attester, which verifies the
+       associated data and container signature before decrypting it with
        CEKpri.
 
 4.  Protocol Overview
@@ -1106,20 +1107,26 @@ Table of Contents
    Credential" of [TACRA], as the body of media type application/est-
    attest-bundle+json.  The EST Client and the EST Server MUST treat it
    as opaque.  That section specifies the container: its members, its
-   suites, the info and the associated data of its HPKE sealing, and its
-   plaintext, the Credential Bundle.  In its aad, target is the
-   base64url of the Target octets of the request, the octets of the
-   target member of Section 5.3.  This profile adds nothing to it.  The
-   Secret Vault names in acceptable_cek the ciphers it accepts
-   (Section 8.4), the mandatory suite of [TACRA] among them, and the
-   Attester generates its CEK for the first of them that it supports.
+   suites, the info and the associated data of its HPKE sealing, the
+   Secret Vault's container signature, and its plaintext, the Credential
+   Bundle.  In its aad, target is the base64url of the Target octets of
+   the request, the octets of the target member of Section 5.3.  This
+   profile adds nothing to it.  The Secret Vault names in acceptable_cek
+   the ciphers it accepts (Section 8.4), the mandatory suite of [TACRA]
+   among them, and the Attester generates its CEK for the first of them
+   that it supports.
 
-   The Attester proceeds as [TACRA] requires: it checks that aad names
-   its Target, its freshness element and its Credential Hint, checks the
-   suite, and only then opens the ciphertext.  It MUST refuse the
-   container otherwise.  Who sealed the container, the Attester cannot
-   tell: anyone who saw CEKpub can seal to it.  This profile accepts
-   that, and Section 11 states the consequence.
+   The Attester proceeds as [TACRA] requires: before opening ciphertext
+   with CEKpri, it checks that aad names its Target, its freshness
+   element and its Credential Hint, checks the suite, and (when Secret
+   Vault verification material is configured, as required when releasing
+   secrets) verifies signature over sig_input against its attested
+   Secret Vault public keys or PKIX trust anchors and identity
+   constraints.  It MUST refuse the container otherwise.  Only after
+   those checks pass does the Attester unseal ciphertext with CEKpri;
+   when no verification material is configured (unauthenticated
+   Retrieval), it refuses any secret item in the unsealed bundle
+   ([TACRA], Section 11).
 
 9.2.5.  Retrieval Server Processing
 
@@ -1164,11 +1171,11 @@ Table of Contents
 
    5.  Forward Attestation Results (Passport) or Evidence (Background
        Check) to the Secret Vault, which computes group_id, authorizes,
-       fetches the bundle and seals it to CEKpub (Section 9.2.4).  It
-       refuses a request whose attestation failed with 403 Forbidden
-       before it considers the credential_type, and a Credential Type it
-       does not serve for the target with 422 Unprocessable Content
-       (Section 10).
+       fetches the bundle, seals it to CEKpub, and signs the container
+       (Section 9.2.4).  It refuses a request whose attestation failed
+       with 403 Forbidden before it considers the credential_type, and a
+       Credential Type it does not serve for the target with 422
+       Unprocessable Content (Section 10).
 
    6.  Return the EncryptedCredentialBundle produced by the Secret
        Vault.
@@ -1264,12 +1271,21 @@ Table of Contents
       approved protected environment (e.g., TEE/TPM-sealed key usage).
 
    *  Origin of the container: the EST Client and the EST Server saw
-      CEKpub and can return a container of their own, sealed to it.  The
-      Secret Vault's secret stays confidential: a container the Secret
-      Vault sealed can only be unsealed with CEKpri, and one created by
-      the EST Client or the EST Server will not authenticate the
-      Attester to the Target.  This profile accepts that risk, and the
-      Trust Model of [TACRA] states what follows by Credential Type.
+      CEKpub and could try to seal a container of their own to it, or
+      return a Secret Vault's container from another request.  As
+      [TACRA] specifies, the Secret Vault signs the container (binding
+      cek_pub into sig_input) when releasing secrets, and the Attester
+      verifies signature against attested Secret Vault verification
+      material before unsealing ciphertext with CEKpri.  A container
+      forged by the EST Client or the EST Server fails signature
+      verification because neither possesses the Secret Vault's
+      container-signing key; a container from another request fails step
+      1 if its aad differs, fails signature verification on cek_pub when
+      its aad matches and verification material is configured, and fails
+      to unseal under CEKpri in either case.  Unauthenticated Retrieval
+      (omitting signature and verification material) MUST NOT be used
+      for secrets; the Trust Model of [TACRA] covers unattested
+      verification material and clock-dependent [RFC5280] validation.
 
    *  Attribution: Shared keys eliminate per-instance attribution.  If
       accountability is required, consider per-instance keys with
@@ -1297,12 +1313,15 @@ Table of Contents
       and no Credential Authority or Secret Vault.  It binds the Target
       name, so an EST Server can relay the exchange to another RATS
       Relying Party that serves the same Target, and that party
-      recomputes the same digest.  What it obtains, and that Evidence
-      can reach any RATS Relying Party, is in the Trust Model of
-      [TACRA].  A TLS channel binding would have to reach the Attester
-      from the EST Client, which this architecture does not assume
-      (Design Goal 8 of [TACRA]), so this profile puts none in the
-      Evidence.
+      recomputes the same digest.  For authenticated Retrieval, the EST
+      Server's choice of Secret Vault is bounded by the attested Secret
+      Vault verification keys or PKIX trust anchors and identity
+      constraints the Attester holds ([TACRA]).  What it obtains, and
+      that Evidence can reach any RATS Relying Party, is in the Trust
+      Model of [TACRA].  A TLS channel binding would have to reach the
+      Attester from the EST Client, which this architecture does not
+      assume (Design Goal 8 of [TACRA]), so this profile puts none in
+      the Evidence.
 
    *  Downgrade of an algorithm: acceptable_csk and acceptable_cek reach
       the Attester through the EST Server and the EST Client, which can
@@ -1818,6 +1837,11 @@ A.4.  attest-retrieve
        "credential_hint": "payments.workload.tacra.example"
      }
    }
+
+   Note: this response was recorded before [TACRA] added container
+   signing; an authenticated Retrieval response also carries the
+   signature member specified in Section "Sealing the Released
+   Credential" of [TACRA].
 
 Acknowledgments
 

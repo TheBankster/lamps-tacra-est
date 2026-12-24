@@ -1065,7 +1065,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Novak, et al.</td>
-<td class="center">Expires 26 June 2027</td>
+<td class="center">Expires 27 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1078,12 +1078,12 @@ svg {
 <dd class="internet-draft">draft-novak-lamps-tacra-est-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-23" class="published">23 December 2026</time>
+<time datetime="2026-12-24" class="published">24 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Informational</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-26">26 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-27">27 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1160,7 +1160,7 @@ It is not a completed interoperability specification.<a href="#section-abstract-
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 26 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 27 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1647,8 +1647,8 @@ Deciding on the Credential Type or the Credential Hint is, and belongs to the RA
             <p id="section-3.2-2.6.1">EST Server forwards Evidence to the Verifier<a href="#section-3.2-2.6.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-3.2-2.7">
-            <p id="section-3.2-2.7.1">EST Server forwards Attestation Results to the Secret Vault, which seals the matching Credential Bundle to CEKpub in a container.
-  The EST Server, through the EST Client, returns that container to the Attester, which checks it and decrypts it with CEKpri.<a href="#section-3.2-2.7.1" class="pilcrow">¶</a></p>
+            <p id="section-3.2-2.7.1">EST Server forwards Attestation Results to the Secret Vault, which seals the matching Credential Bundle to CEKpub in a container and signs it.
+  The EST Server, through the EST Client, returns that container to the Attester, which verifies the associated data and container signature before decrypting it with CEKpri.<a href="#section-3.2-2.7.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
 </section>
@@ -2383,14 +2383,13 @@ The <code>group_id</code> the container carries (<a href="#bundle" class="auto i
           </h4>
 <p id="section-9.2.4-1">The EST Server returns the container the Secret Vault produced, the <code>encrypted-credential-bundle</code> of Section "Sealing the Released Credential" of <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span>, as the body of media type <code>application/est-attest-bundle+json</code>.
 The EST Client and the EST Server <span class="bcp14">MUST</span> treat it as opaque.
-That section specifies the container: its members, its suites, the <code>info</code> and the associated data of its HPKE sealing, and its plaintext, the Credential Bundle.
+That section specifies the container: its members, its suites, the <code>info</code> and the associated data of its HPKE sealing, the Secret Vault's container signature, and its plaintext, the Credential Bundle.
 In its <code>aad</code>, <code>target</code> is the base64url of the Target octets of the request, the octets of the <code>target</code> member of <a href="#attest-retrieve" class="auto internal xref">Section 5.3</a>.
 This profile adds nothing to it.
 The Secret Vault names in <code>acceptable_cek</code> the ciphers it accepts (<a href="#alg-tokens" class="auto internal xref">Section 8.4</a>), the mandatory suite of <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span> among them, and the Attester generates its CEK for the first of them that it supports.<a href="#section-9.2.4-1" class="pilcrow">¶</a></p>
-<p id="section-9.2.4-2">The Attester proceeds as <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span> requires: it checks that <code>aad</code> names its Target, its freshness element and its Credential Hint, checks the suite, and only then opens the ciphertext.
+<p id="section-9.2.4-2">The Attester proceeds as <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span> requires: before opening <code>ciphertext</code> with CEKpri, it checks that <code>aad</code> names its Target, its freshness element and its Credential Hint, checks the suite, and (when Secret Vault verification material is configured, as required when releasing secrets) verifies <code>signature</code> over <code>sig_input</code> against its attested Secret Vault public keys or PKIX trust anchors and identity constraints.
 It <span class="bcp14">MUST</span> refuse the container otherwise.
-Who sealed the container, the Attester cannot tell: anyone who saw CEKpub can seal to it.
-This profile accepts that, and <a href="#security" class="auto internal xref">Section 11</a> states the consequence.<a href="#section-9.2.4-2" class="pilcrow">¶</a></p>
+Only after those checks pass does the Attester unseal <code>ciphertext</code> with CEKpri; when no verification material is configured (unauthenticated Retrieval), it refuses any secret item in the unsealed bundle (<span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span>, <a href="#security" class="auto internal xref">Section 11</a>).<a href="#section-9.2.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="retrieval-processing">
@@ -2426,7 +2425,7 @@ This profile accepts that, and <a href="#security" class="auto internal xref">Se
   Background Check: skip this step; the Secret Vault obtains Attestation Results itself.<a href="#section-9.2.5-2.4.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-9.2.5-2.5">
-              <p id="section-9.2.5-2.5.1">Forward Attestation Results (Passport) or Evidence (Background Check) to the Secret Vault, which computes group_id, authorizes, fetches the bundle and seals it to CEKpub (<a href="#bundle" class="auto internal xref">Section 9.2.4</a>).
+              <p id="section-9.2.5-2.5.1">Forward Attestation Results (Passport) or Evidence (Background Check) to the Secret Vault, which computes group_id, authorizes, fetches the bundle, seals it to CEKpub, and signs the container (<a href="#bundle" class="auto internal xref">Section 9.2.4</a>).
   It refuses a request whose attestation failed with 403 Forbidden before it considers the <code>credential_type</code>, and a Credential Type it does not serve for the <code>target</code> with 422 Unprocessable Content (<a href="#errors" class="auto internal xref">Section 10</a>).<a href="#section-9.2.5-2.5.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-9.2.5-2.6">
@@ -2528,9 +2527,10 @@ Servers <span class="bcp14">MAY</span> provide a correlation identifier for debu
             <p id="section-11.2-1.2.1">Non-Exportability Requirements: Deployments that transport a signing key <span class="bcp14">SHOULD</span> require Evidence to attest that CEKpri is non-exportable and that decryption/unwrapping occurs only within an approved protected environment (e.g., TEE/TPM-sealed key usage).<a href="#section-11.2-1.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-11.2-1.3">
-            <p id="section-11.2-1.3.1">Origin of the container: the EST Client and the EST Server saw CEKpub and can return a container of their own, sealed to it.
-The Secret Vault's secret stays confidential: a container the Secret Vault sealed can only be unsealed with CEKpri, and one created by the EST Client or the EST Server will not authenticate the Attester to the Target.
-This profile accepts that risk, and the Trust Model of <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span> states what follows by Credential Type.<a href="#section-11.2-1.3.1" class="pilcrow">¶</a></p>
+            <p id="section-11.2-1.3.1">Origin of the container: the EST Client and the EST Server saw CEKpub and could try to seal a container of their own to it, or return a Secret Vault's container from another request.
+As <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span> specifies, the Secret Vault signs the container (binding <code>cek_pub</code> into <code>sig_input</code>) when releasing secrets, and the Attester verifies <code>signature</code> against attested Secret Vault verification material before unsealing <code>ciphertext</code> with CEKpri.
+A container forged by the EST Client or the EST Server fails signature verification because neither possesses the Secret Vault's container-signing key; a container from another request fails step 1 if its <code>aad</code> differs, fails signature verification on <code>cek_pub</code> when its <code>aad</code> matches and verification material is configured, and fails to unseal under CEKpri in either case.
+Unauthenticated Retrieval (omitting <code>signature</code> and verification material) <span class="bcp14">MUST NOT</span> be used for secrets; the Trust Model of <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span> covers unattested verification material and clock-dependent <span>[<a href="#RFC5280" class="cite xref">RFC5280</a>]</span> validation.<a href="#section-11.2-1.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-11.2-1.4">
             <p id="section-11.2-1.4.1">Attribution: Shared keys eliminate per-instance attribution.
@@ -2558,6 +2558,7 @@ A retrieved secret stays inside the EncryptedCredentialBundle (<a href="#bundle"
           <li class="normal" id="section-11.3-1.3">
             <p id="section-11.3-1.3.1">Channel binding: the digest of <a href="#est-binding" class="auto internal xref">Section 8.2</a> binds no TLS session and no Credential Authority or Secret Vault.
 It binds the Target name, so an EST Server can relay the exchange to another RATS Relying Party that serves the same Target, and that party recomputes the same digest.
+For authenticated Retrieval, the EST Server's choice of Secret Vault is bounded by the attested Secret Vault verification keys or PKIX trust anchors and identity constraints the Attester holds (<span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span>).
 What it obtains, and that Evidence can reach any RATS Relying Party, is in the Trust Model of <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span>.
 A TLS channel binding would have to reach the Attester from the EST Client, which this architecture does not assume (Design Goal 8 of <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span>), so this profile puts none in the Evidence.<a href="#section-11.3-1.3.1" class="pilcrow">¶</a></p>
 </li>
@@ -3271,6 +3272,7 @@ Content-Type: application/est-attest-bundle+json
 }
 </pre><a href="#appendix-A.4-1" class="pilcrow">¶</a>
 </div>
+<p id="appendix-A.4-2">Note: this response was recorded before <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span> added container signing; an authenticated Retrieval response also carries the <code>signature</code> member specified in Section "Sealing the Released Credential" of <span>[<a href="#TACRA" class="cite xref">TACRA</a>]</span>.<a href="#appendix-A.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
