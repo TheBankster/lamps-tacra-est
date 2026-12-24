@@ -218,8 +218,8 @@ Both are subject to the following restrictions:
 4. Attester generates CEK and Evidence including CEKpub, bound to Freshness
 5. EST Client POSTs Evidence (`attest-retrieve`)
 6. EST Server forwards Evidence to the Verifier
-7. EST Server forwards Attestation Results to the Secret Vault, which seals the matching Credential Bundle to CEKpub in a container.
-  The EST Server, through the EST Client, returns that container to the Attester, which checks it and decrypts it with CEKpri.
+7. EST Server forwards Attestation Results to the Secret Vault, which seals the matching Credential Bundle to CEKpub in a container and signs it.
+  The EST Server, through the EST Client, returns that container to the Attester, which verifies the associated data and container signature before decrypting it with CEKpri.
 
 
 # Protocol Overview
@@ -590,15 +590,14 @@ The `group_id` the container carries ({{bundle}}) is the one the Secret Vault ch
 
 The EST Server returns the container the Secret Vault produced, the `encrypted-credential-bundle` of Section "Sealing the Released Credential" of {{TACRA}}, as the body of media type `application/est-attest-bundle+json`.
 The EST Client and the EST Server MUST treat it as opaque.
-That section specifies the container: its members, its suites, the `info` and the associated data of its HPKE sealing, and its plaintext, the Credential Bundle.
+That section specifies the container: its members, its suites, the `info` and the associated data of its HPKE sealing, the Secret Vault's container signature, and its plaintext, the Credential Bundle.
 In its `aad`, `target` is the base64url of the Target octets of the request, the octets of the `target` member of {{attest-retrieve}}.
 This profile adds nothing to it.
 The Secret Vault names in `acceptable_cek` the ciphers it accepts ({{alg-tokens}}), the mandatory suite of {{TACRA}} among them, and the Attester generates its CEK for the first of them that it supports.
 
-The Attester proceeds as {{TACRA}} requires: it checks that `aad` names its Target, its freshness element and its Credential Hint, checks the suite, and only then opens the ciphertext.
+The Attester proceeds as {{TACRA}} requires: before opening `ciphertext` with CEKpri, it checks that `aad` names its Target, its freshness element and its Credential Hint, checks the suite, and (when Secret Vault verification material is configured, as required when releasing secrets) verifies `signature` over `sig_input` against its attested Secret Vault public keys or PKIX trust anchors and identity constraints.
 It MUST refuse the container otherwise.
-Who sealed the container, the Attester cannot tell: anyone who saw CEKpub can seal to it.
-This profile accepts that, and {{security}} states the consequence.
+Only after those checks pass does the Attester unseal `ciphertext` with CEKpri; when no verification material is configured (unauthenticated Retrieval), it refuses any secret item in the unsealed bundle ({{TACRA}}, {{security}}).
 
 ### Retrieval Server Processing {#retrieval-processing}
 
@@ -621,7 +620,7 @@ Upon receiving AttestedRetrievalRequest, the EST Server MUST:
   It is not authorization: the Secret Vault takes the Freshness Kind from its policy for the Target, recomputes the digest and decides ({{TACRA}}).
 4. Passport: forward Evidence to the Verifier and obtain Attestation Results.
   Background Check: skip this step; the Secret Vault obtains Attestation Results itself.
-5. Forward Attestation Results (Passport) or Evidence (Background Check) to the Secret Vault, which computes group_id, authorizes, fetches the bundle and seals it to CEKpub ({{bundle}}).
+5. Forward Attestation Results (Passport) or Evidence (Background Check) to the Secret Vault, which computes group_id, authorizes, fetches the bundle, seals it to CEKpub, and signs the container ({{bundle}}).
   It refuses a request whose attestation failed with 403 Forbidden before it considers the `credential_type`, and a Credential Type it does not serve for the `target` with 422 Unprocessable Content ({{errors}}).
 6. Return the EncryptedCredentialBundle produced by the Secret Vault.
 
@@ -670,9 +669,10 @@ Servers MAY provide a correlation identifier for debugging.
 
 * Shared Signing Key distribution: If the credential bundle includes a private signing key shared across replicas, compromise of one replica compromises the group. This mode SHOULD be restricted to environments where unwrap and key use are strongly protected.
 * Non-Exportability Requirements: Deployments that transport a signing key SHOULD require Evidence to attest that CEKpri is non-exportable and that decryption/unwrapping occurs only within an approved protected environment (e.g., TEE/TPM-sealed key usage).
-* Origin of the container: the EST Client and the EST Server saw CEKpub and can return a container of their own, sealed to it.
-  The Secret Vault's secret stays confidential: a container the Secret Vault sealed can only be unsealed with CEKpri, and one created by the EST Client or the EST Server will not authenticate the Attester to the Target.
-  This profile accepts that risk, and the Trust Model of {{TACRA}} states what follows by Credential Type.
+* Origin of the container: the EST Client and the EST Server saw CEKpub and could try to seal a container of their own to it, or return a Secret Vault's container from another request.
+  As {{TACRA}} specifies, the Secret Vault signs the container (binding `cek_pub` into `sig_input`) when releasing secrets, and the Attester verifies `signature` against attested Secret Vault verification material before unsealing `ciphertext` with CEKpri.
+  A container forged by the EST Client or the EST Server fails signature verification because neither possesses the Secret Vault's container-signing key; a container from another request fails step 1 if its `aad` differs, fails signature verification on `cek_pub` when its `aad` matches and verification material is configured, and fails to unseal under CEKpri in any case.
+  Unauthenticated Retrieval (omitting `signature` and verification material) MUST NOT be used for secrets; the Trust Model of {{TACRA}} covers unattested verification material and clock-dependent {{RFC5280}} validation.
 * Attribution: Shared keys eliminate per-instance attribution.
   If accountability is required, consider per-instance keys with identical identity claims, or a centralized signing service.
 
@@ -686,6 +686,7 @@ Servers MAY provide a correlation identifier for debugging.
   A retrieved secret stays inside the EncryptedCredentialBundle ({{bundle}}), an enrolled certificate is public, and CSKpri and CEKpri never leave the Attester.
 * Channel binding: the digest of {{est-binding}} binds no TLS session and no Credential Authority or Secret Vault.
   It binds the Target name, so an EST Server can relay the exchange to another RATS Relying Party that serves the same Target, and that party recomputes the same digest.
+  For authenticated Retrieval, the EST Server's choice of Secret Vault is bounded by the attested Secret Vault verification keys or PKIX trust anchors and identity constraints the Attester holds ({{TACRA}}).
   What it obtains, and that Evidence can reach any RATS Relying Party, is in the Trust Model of {{TACRA}}.
   A TLS channel binding would have to reach the Attester from the EST Client, which this architecture does not assume (Design Goal 8 of {{TACRA}}), so this profile puts none in the Evidence.
 * Downgrade of an algorithm: `acceptable_csk` and `acceptable_cek` reach the Attester through the EST Server and the EST Client, which can remove tokens from the array or reorder it.
@@ -1064,6 +1065,8 @@ Content-Type: application/est-attest-bundle+json
   }
 }
 ~~~
+
+Note: this response was recorded before {{TACRA}} added container signing; an authenticated Retrieval response also carries the `signature` member specified in Section "Sealing the Released Credential" of {{TACRA}}.
 
 
 # Acknowledgments
