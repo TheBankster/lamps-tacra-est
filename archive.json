@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-17T05:35:55.051318+00:00",
+  "timestamp": "2026-12-24T05:49:45.253433+00:00",
   "repo": "TheBankster/lamps-tacra-est",
   "labels": [
     {
@@ -5301,26 +5301,202 @@
       "id": "PR_kwDOUNE08M8AAAABXikaWQ",
       "title": "Add the CSK algorithm token ecdsa-p384-sha384",
       "url": "https://github.com/TheBankster/lamps-tacra-est/pull/40",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "nikolaichuk7",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "Part of #32, after TWI-Unified-Model/tacra#43.\n\nThe CAS Server Plug-in accepts ECDSA P-384 as a CSK algorithm since TWI-Unified-Model/tacra#43, and an EST Server hands the name in `acceptable_csk` to the response of `attest-initiate` as it is. The profile defines `ecdsa-p256-sha256` alone.\n\nThis change adds the line for `ecdsa-p384-sha384`: ECDSA on P-384 with SHA-384, which a Credential Authority MAY offer. P-256 stays the one algorithm that implementations MUST support.\n\nIt is one line in the section on protocol tokens. The CDDL and the examples do not change.\n",
       "createdAt": "2026-12-16T21:39:32Z",
-      "updatedAt": "2026-12-16T21:39:32Z",
+      "updatedAt": "2026-12-22T14:01:43Z",
       "baseRepository": "TheBankster/lamps-tacra-est",
       "baseRefName": "master",
       "baseRefOid": "0479df271df341615b3c7bf3afaa25672d8e77a3",
       "headRepository": "nikolaichuk7/lamps-tacra-est",
       "headRefName": "csk-token-p384",
       "headRefOid": "d8b7f331986ee07ad7724f506a4a4a183a93324b",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-22T14:01:43Z",
+      "mergedAt": "2026-12-22T14:01:43Z",
+      "mergedBy": "TheBankster",
+      "mergeCommit": {
+        "oid": "e0f1123aa2926ef21e7dfff9e84368d9f3d9bac3"
+      },
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOUNE08M8AAAABgSDh0g",
+          "commit": {
+            "abbreviatedOid": "d8b7f33"
+          },
+          "author": "TheBankster",
+          "authorAssociation": "OWNER",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-22T14:01:36Z",
+          "updatedAt": "2026-12-22T14:01:36Z",
+          "comments": []
+        }
+      ]
+    },
+    {
+      "number": 41,
+      "id": "PR_kwDOUNE08M8AAAABZf1QQQ",
+      "title": "Bind the array of acceptable algorithms, and name the user data",
+      "url": "https://github.com/TheBankster/lamps-tacra-est/pull/41",
+      "state": "MERGED",
+      "author": "nikolaichuk7",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Follows TheBankster/rats-tacra#42, which is merged.\n\nThis change:\n\n- states the order of `acceptable_csk` and `acceptable_cek`: the preference of the Credential Authority or Secret Vault, the most preferred first;\n- has the Attester generate its key for the first token of the array that it supports, where the text said \"for one of them\";\n- makes the array the fourth value of the binding, and specifies the octets of a name: the token as ASCII octets;\n- has the Credential Authority or Secret Vault recompute the digest over the array it accepts: the request does not carry the array, and a request made under a changed array is refused with 400 Bad Request;\n- covers an `attest-initiate` completed locally: the array of the configuration of the EST Client has to be the array that the RATS Relying Party accepts;\n- adds the downgrade to the Security Considerations;\n- says \"user data\" in the four places that said \"freshness input\".\n\nThe messages do not change: the CDDL, the media types and the method token `binding-input` stay as they are.\n\nThe example messages stay as recorded, and each array in them holds one token. Their Evidence carries the binding of three values, so I record them again with the code of the proof of concept (TWI-Unified-Model/tacra#55).\n\nI computed the binding of five sample requests from the text with two programs that do not share any code, in Python and in Go: they agree octet for octet, and both reproduce the vector of three values in `casserver/binding_test.go` of TWI-Unified-Model/tacra.\n\nThe text builds with kramdown-rfc and xml2rfc as master does, with the same messages.\n",
+      "createdAt": "2026-12-23T15:44:26Z",
+      "updatedAt": "2026-12-23T16:56:26Z",
+      "baseRepository": "TheBankster/lamps-tacra-est",
+      "baseRefName": "master",
+      "baseRefOid": "e0f1123aa2926ef21e7dfff9e84368d9f3d9bac3",
+      "headRepository": "nikolaichuk7/lamps-tacra-est",
+      "headRefName": "bind-acceptable-algorithms",
+      "headRefOid": "39b12164c75f828430d3e075b6a64beee43b5a06",
+      "closedAt": "2026-12-23T16:56:26Z",
+      "mergedAt": "2026-12-23T16:56:26Z",
+      "mergedBy": "TheBankster",
+      "mergeCommit": {
+        "oid": "5fbab31c7cdf4e179c2d5f9ff69c7302d7d75e60"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOUNE08M8AAAABgmXiUA",
+          "commit": {
+            "abbreviatedOid": "0ec9f0c"
+          },
+          "author": "TheBankster",
+          "authorAssociation": "OWNER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-23T16:06:05Z",
+          "updatedAt": "2026-12-23T16:06:06Z",
+          "comments": [
+            {
+              "originalPosition": 39,
+              "body": "'in the order of the array' --> 'in the decreasing order of preference'",
+              "createdAt": "2026-12-23T16:06:06Z",
+              "updatedAt": "2026-12-23T16:06:06Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOUNE08M8AAAABgmYTEw",
+          "commit": {
+            "abbreviatedOid": "0ec9f0c"
+          },
+          "author": "TheBankster",
+          "authorAssociation": "OWNER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-23T16:06:55Z",
+          "updatedAt": "2026-12-23T16:06:55Z",
+          "comments": [
+            {
+              "originalPosition": 41,
+              "body": "remove part of the sentence starting with the last comma -- it adds no value.",
+              "createdAt": "2026-12-23T16:06:55Z",
+              "updatedAt": "2026-12-23T16:06:55Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOUNE08M8AAAABgmf9DA",
+          "commit": {
+            "abbreviatedOid": "0ec9f0c"
+          },
+          "author": "TheBankster",
+          "authorAssociation": "OWNER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-23T16:15:20Z",
+          "updatedAt": "2026-12-23T16:15:20Z",
+          "comments": [
+            {
+              "originalPosition": 45,
+              "body": "', which REPORT_DATA...' --> 'which matches REPORT_DATA of AMD SEV-SND and REPORTDATA of Intel TDX\"\n\n(maybe mention ARM CCA for completeness?)",
+              "createdAt": "2026-12-23T16:15:20Z",
+              "updatedAt": "2026-12-23T16:15:20Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOUNE08M8AAAABgmn0pw",
+          "commit": {
+            "abbreviatedOid": "0ec9f0c"
+          },
+          "author": "TheBankster",
+          "authorAssociation": "OWNER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-23T16:23:12Z",
+          "updatedAt": "2026-12-23T16:23:12Z",
+          "comments": [
+            {
+              "originalPosition": 101,
+              "body": "Perhaps replace 'suites' with 'ciphers' to match terminology use elsewhere?",
+              "createdAt": "2026-12-23T16:23:12Z",
+              "updatedAt": "2026-12-23T16:23:12Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOUNE08M8AAAABgmtKCg",
+          "commit": {
+            "abbreviatedOid": "0ec9f0c"
+          },
+          "author": "TheBankster",
+          "authorAssociation": "OWNER",
+          "state": "CHANGES_REQUESTED",
+          "body": "A few minor wording changes are in order.",
+          "createdAt": "2026-12-23T16:29:09Z",
+          "updatedAt": "2026-12-23T16:29:09Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOUNE08M8AAAABgm2O7w",
+          "commit": {
+            "abbreviatedOid": "39b1216"
+          },
+          "author": "nikolaichuk7",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-23T16:39:20Z",
+          "updatedAt": "2026-12-23T16:39:25Z",
+          "comments": [
+            {
+              "originalPosition": 39,
+              "body": "Done in 39b12164c75f.",
+              "createdAt": "2026-12-23T16:39:21Z",
+              "updatedAt": "2026-12-23T16:39:25Z"
+            },
+            {
+              "originalPosition": 41,
+              "body": "Done in 39b12164c75f.",
+              "createdAt": "2026-12-23T16:39:22Z",
+              "updatedAt": "2026-12-23T16:39:25Z"
+            },
+            {
+              "originalPosition": 45,
+              "body": "Done in 39b12164c75f: \", which matches REPORT_DATA of AMD SEV-SNP, REPORTDATA of Intel TDX and the Realm challenge of Arm CCA.\" The Realm challenge is 64 bytes (Section 4.8.1 of I-D.ffm-rats-cca-token).",
+              "createdAt": "2026-12-23T16:39:23Z",
+              "updatedAt": "2026-12-23T16:39:25Z"
+            },
+            {
+              "originalPosition": 101,
+              "body": "Done in 39b12164c75f: \"names in `acceptable_cek` the ciphers it accepts\". \"The mandatory suite of TACRA\" stays, as TACRA names it.",
+              "createdAt": "2026-12-23T16:39:24Z",
+              "updatedAt": "2026-12-23T16:39:25Z"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
