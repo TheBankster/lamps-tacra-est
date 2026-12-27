@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-24T05:49:45.253433+00:00",
+  "timestamp": "2026-12-27T05:27:12.431828+00:00",
   "repo": "TheBankster/lamps-tacra-est",
   "labels": [
     {
@@ -716,6 +716,30 @@
           "body": "Text: #38, mock: TWI-Unified-Model/globalsign-est#9.",
           "createdAt": "2026-11-05T01:05:25Z",
           "updatedAt": "2026-11-05T01:05:25Z"
+        }
+      ]
+    },
+    {
+      "number": 43,
+      "id": "I_kwDOUNE08M8AAAABr_rtVg",
+      "title": "Update Appendix A attest-retrieve example with container signature",
+      "url": "https://github.com/TheBankster/lamps-tacra-est/issues/43",
+      "state": "OPEN",
+      "author": "swethas1992",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Follow-up from #42 (aligning with TheBankster/rats-tacra#43).\n\nThe `attest-retrieve` response in Appendix A (`#ex-retrieve`) was recorded on 29 October 2026 before `draft-novak-rats-tacra` added Secret Vault container signing, so it currently omits the `signature` member (and carries a temporary note pointing to `{{TACRA}}`).\n\nOnce `TWI-Unified-Model/tacra`'s `container` module is updated to emit `signature` (`alg`, `sig`, and optional `kid`/`x5c`), re-record the `attest-retrieve` transcript in `#ex-retrieve` with a signed container and remove the temporary note.",
+      "createdAt": "2026-12-24T13:45:33Z",
+      "updatedAt": "2026-12-24T14:09:30Z",
+      "closedAt": null,
+      "comments": [
+        {
+          "author": "nikolaichuk7",
+          "authorAssociation": "COLLABORATOR",
+          "body": "I will record it together with the other examples: they are due again for the binding of four values (the description of #41), once the code of TWI-Unified-Model/tacra#55 is merged. The signed container goes into the same recording when the `container` module emits `signature`.\n",
+          "createdAt": "2026-12-24T14:09:30Z",
+          "updatedAt": "2026-12-24T14:09:30Z"
         }
       ]
     }
@@ -5493,6 +5517,108 @@
               "body": "Done in 39b12164c75f: \"names in `acceptable_cek` the ciphers it accepts\". \"The mandatory suite of TACRA\" stays, as TACRA names it.",
               "createdAt": "2026-12-23T16:39:24Z",
               "updatedAt": "2026-12-23T16:39:25Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 42,
+      "id": "PR_kwDOUNE08M8AAAABZt60Xw",
+      "title": "Align Retrieval container authentication with rats-tacra #43",
+      "url": "https://github.com/TheBankster/lamps-tacra-est/pull/42",
+      "state": "MERGED",
+      "author": "swethas1992",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Follow-up to TheBankster/rats-tacra#43 (merged in `2a3d645`), bringing the EST profile in line with the Secret Vault container-signing requirements in `draft-novak-rats-tacra`:\n\n- Attested Retrieval Mode flow (step 7) and Retrieval Server Processing (step 5): note that the Secret Vault signs the sealed container and the Attester verifies the associated data and signature before decrypting with CEKpri.\n- Response (`#bundle`): remove the old \"Attester cannot tell who sealed the container / this profile accepts that\" text and reference the pre-unseal `signature` verification (and post-unseal secret refusal under unauthenticated Retrieval) in `{{TACRA}}`.\n- Security Considerations (`Origin of the container` and `Channel binding`): replace the old \"accepts that risk\" text with container-signature authentication against EST Client/Server forgery, distinguish the refusal points for another request's container (step 1 on `aad`, step 2 on `cek_pub`, step 3 on unseal), and note that attested Secret Vault verification material bounds the EST Server's choice of Secret Vault in authenticated Retrieval.\n- Appendix A (`#ex-retrieve`): add a brief note below the recorded 29 October 2026 transcript noting that it predates container signing and authenticated Retrieval responses carry `signature`.\n\n`est-attest.cddl` is unchanged because `encrypted-credential-bundle` is defined in `{{TACRA}}`. Built with `kramdown-rfc`, `xml2rfc`, and `cddlc` with the same messages as `master`.\n\ncc @TheBankster @nikolaichuk7",
+      "createdAt": "2026-12-24T06:05:33Z",
+      "updatedAt": "2026-12-24T15:04:13Z",
+      "baseRepository": "TheBankster/lamps-tacra-est",
+      "baseRefName": "master",
+      "baseRefOid": "5fbab31c7cdf4e179c2d5f9ff69c7302d7d75e60",
+      "headRepository": "swethas1992/lamps-tacra-est",
+      "headRefName": "align-retrieval-container-auth",
+      "headRefOid": "a4526d5b0a714e91a2bacf1f9e03750277acff2c",
+      "closedAt": "2026-12-24T15:04:13Z",
+      "mergedAt": "2026-12-24T15:04:13Z",
+      "mergedBy": "TheBankster",
+      "mergeCommit": {
+        "oid": "69d07d4df2a4b4848d5162271297ff781123a5fd"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOUNE08M8AAAABgza5KQ",
+          "commit": {
+            "abbreviatedOid": "9c66320"
+          },
+          "author": "TheBankster",
+          "authorAssociation": "OWNER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-24T12:46:52Z",
+          "updatedAt": "2026-12-24T12:46:53Z",
+          "comments": [
+            {
+              "originalPosition": 48,
+              "body": "Small nit: \"in any case\" should be \"in either case\".",
+              "createdAt": "2026-12-24T12:46:53Z",
+              "updatedAt": "2026-12-24T12:46:53Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOUNE08M8AAAABgzbnIw",
+          "commit": {
+            "abbreviatedOid": "9c66320"
+          },
+          "author": "TheBankster",
+          "authorAssociation": "OWNER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-24T12:47:56Z",
+          "updatedAt": "2026-12-24T12:47:56Z",
+          "comments": [
+            {
+              "originalPosition": 65,
+              "body": "We should track this with an issue. Can you file one?",
+              "createdAt": "2026-12-24T12:47:56Z",
+              "updatedAt": "2026-12-24T12:47:56Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOUNE08M8AAAABgzbr2g",
+          "commit": {
+            "abbreviatedOid": "9c66320"
+          },
+          "author": "TheBankster",
+          "authorAssociation": "OWNER",
+          "state": "CHANGES_REQUESTED",
+          "body": "",
+          "createdAt": "2026-12-24T12:48:03Z",
+          "updatedAt": "2026-12-24T12:48:03Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOUNE08M8AAAABgz_w2w",
+          "commit": {
+            "abbreviatedOid": "a4526d5"
+          },
+          "author": "swethas1992",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-24T13:46:46Z",
+          "updatedAt": "2026-12-24T13:46:46Z",
+          "comments": [
+            {
+              "originalPosition": 65,
+              "body": "Opened issue #43 to track this",
+              "createdAt": "2026-12-24T13:46:46Z",
+              "updatedAt": "2026-12-24T13:46:46Z"
             }
           ]
         }
