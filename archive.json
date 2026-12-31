@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-27T05:27:12.431828+00:00",
+  "timestamp": "2026-12-31T05:58:23.522911+00:00",
   "repo": "TheBankster/lamps-tacra-est",
   "labels": [
     {
@@ -742,6 +742,22 @@
           "updatedAt": "2026-12-24T14:09:30Z"
         }
       ]
+    },
+    {
+      "number": 44,
+      "id": "I_kwDOUNE08M8AAAABtjyPdg",
+      "title": "Encapsulate Evidence (and Passport Attestation Results) in RFC 9999 CMW",
+      "url": "https://github.com/TheBankster/lamps-tacra-est/issues/44",
+      "state": "OPEN",
+      "author": "swethas1992",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [],
+      "body": "`TheBankster/rats-tacra#47` (`319a3bd`, Section 4.7) now requires RFC 9999 CMW framing for Evidence and Passport-model Attestation Results, and requires protocol profiles to specify the serialization (`application/cmw+json` or `application/cmw+cbor`).\n\nIn `draft-novak-lamps-tacra-est.md` and `est-attest.cddl`, `evidence` is still a raw base64url byte string paired with an optional `profile` string.\n\nTo align this draft:\n- Choose the CMW serialization and update `est-attest.cddl`.\n- Decide whether `profile` is dropped once CMW carries the media type, and define how `acceptable_evidence` checks CMW records and collections without appraising payloads.\n- Align the EST Server role wording with Conveyance Relay (can coordinate with #18) and update Appendix A (can coordinate with #43).",
+      "createdAt": "2026-12-29T07:02:09Z",
+      "updatedAt": "2026-12-29T07:02:09Z",
+      "closedAt": null,
+      "comments": []
     }
   ],
   "pulls": [
